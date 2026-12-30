@@ -106,6 +106,8 @@ export default function GiftingPageView({ page }: { page: PublicGiftingPage }) {
   const showTracker = ["trees_tracker", "contributors_tracker"].some((key) =>
     page.sections?.includes(key)
   );
+  const showWish = show("wish");
+  const showPhoto = show("guest_photo");
   const [count, setCount] = useState<number>(defaultCount);
   const [countText, setCountText] = useState<string>(String(defaultCount));
   const [message, setMessage] = useState(() => defaultWish(page));
@@ -212,7 +214,7 @@ export default function GiftingPageView({ page }: { page: PublicGiftingPage }) {
     if (!PAN_PATTERN.test(pan.trim().toUpperCase())) {
       e.pan = "Enter a valid PAN (e.g. ABCDE1234F)";
     }
-    if (message.length > page.message_max_chars) {
+    if (showWish && message.length > page.message_max_chars) {
       e.message = `Please keep your wish within ${page.message_max_chars} characters`;
     }
     if (!consent) e.consent = "Please accept to continue";
@@ -355,7 +357,7 @@ export default function GiftingPageView({ page }: { page: PublicGiftingPage }) {
       guest_phone: phone.trim(),
       pan_number: pan.trim().toUpperCase(),
       consent,
-      message: message.trim() || undefined,
+      message: (showWish && message.trim()) || undefined,
       show_name: true,
       source,
     };
@@ -425,7 +427,13 @@ export default function GiftingPageView({ page }: { page: PublicGiftingPage }) {
       <SectionTitle eyebrow="Simple and sweet">How it works</SectionTitle>
       <ol className="mt-4 grid gap-3 sm:grid-cols-3">
         {[
-          ["🌱", "You gift", "Choose how many trees and add a wish."],
+          [
+            "🌱",
+            "You gift",
+            showWish
+              ? "Choose how many trees and add a wish."
+              : "Choose how many trees you want to gift.",
+          ],
           [
             "🌳",
             "We plant",
@@ -434,7 +442,9 @@ export default function GiftingPageView({ page }: { page: PublicGiftingPage }) {
           [
             "💌",
             "They receive",
-            "The receiver is told about the trees you gave, with your wish.",
+            showWish
+              ? "The receiver is told about the trees you gave, with your wish."
+              : "The receiver is told about the trees you gave.",
           ],
         ].map(([icon, title, body], i) => (
           <li
@@ -779,93 +789,114 @@ export default function GiftingPageView({ page }: { page: PublicGiftingPage }) {
                 </StepCard>
 
                 {/* 2. Wish + memory */}
-                <StepCard
-                  n={2}
-                  title="Add a wish"
-                  optional
-                  hint="Shown on the event page after a quick review."
-                >
-                  <textarea
-                    id="gift-message"
-                    rows={4}
-                    value={message}
-                    onChange={(e) => setMessage(e.target.value)}
-                    aria-invalid={touched && !!errors.message}
-                    className={`${INPUT_BASE} resize-none ${
-                      touched && errors.message ? INPUT_BAD : INPUT_OK
-                    }`}
-                    placeholder="Write a few warm words…"
-                  />
-                  <div className="mt-1 flex justify-end text-xs">
-                    <span
-                      className={`tabular-nums ${
-                        message.length > page.message_max_chars
-                          ? "font-semibold text-red-600"
-                          : "text-gray-500"
-                      }`}
-                    >
-                      {message.length}/{page.message_max_chars}
-                    </span>
-                  </div>
-                  {touched && errors.message && <Err text={errors.message} />}
-
-                  {show("guest_photo") && (
-                    <div className="mt-4 rounded-2xl border border-dashed border-green-300 bg-green-50/60 p-4">
-                      <p className="flex items-center gap-2 font-semibold text-gray-900">
-                        <span aria-hidden>📸</span> Add a memory to the event
-                      </p>
-                      <p className="mt-1 text-sm text-gray-600">
-                        Share a photo that goes with your wish. We add it after
-                        your payment, and it appears on the event page once
-                        reviewed.
-                      </p>
-                      {message.trim() ? (
-                        <div className="mt-3 flex flex-wrap items-center gap-3">
-                          {photoPreview && (
-                            // eslint-disable-next-line @next/next/no-img-element
-                            <img
-                              src={photoPreview}
-                              alt="Your photo"
-                              className="h-14 w-14 rounded-xl object-cover ring-1 ring-green-200"
-                            />
-                          )}
-                          <label className="inline-flex min-h-11 cursor-pointer items-center rounded-full bg-white px-5 text-sm font-semibold text-green-800 shadow-sm ring-1 ring-green-200 hover:bg-green-50">
-                            {photo ? "Change photo" : "Choose a photo"}
-                            <input
-                              type="file"
-                              accept="image/jpeg,image/png,image/webp"
-                              className="sr-only"
-                              onChange={(e) => {
-                                choosePhoto(e.target.files?.[0]);
-                                e.target.value = "";
-                              }}
-                            />
-                          </label>
-                          {photo && (
-                            <button
-                              type="button"
-                              onClick={() => setPhoto(null)}
-                              className="min-h-11 text-sm text-gray-500 underline hover:text-gray-700"
-                            >
-                              Remove
-                            </button>
-                          )}
+                {(showWish || showPhoto) && (
+                  <StepCard
+                    n={2}
+                    title={showWish ? "Add a wish" : "Add a memory"}
+                    optional
+                    hint={
+                      showWish
+                        ? "Shown on the event page after a quick review."
+                        : undefined
+                    }
+                  >
+                    {showWish && (
+                      <>
+                        <textarea
+                          id="gift-message"
+                          rows={4}
+                          value={message}
+                          onChange={(e) => setMessage(e.target.value)}
+                          aria-invalid={touched && !!errors.message}
+                          className={`${INPUT_BASE} resize-none ${
+                            touched && errors.message ? INPUT_BAD : INPUT_OK
+                          }`}
+                          placeholder="Write a few warm words…"
+                        />
+                        <div className="mt-1 flex justify-end text-xs">
+                          <span
+                            className={`tabular-nums ${
+                              message.length > page.message_max_chars
+                                ? "font-semibold text-red-600"
+                                : "text-gray-500"
+                            }`}
+                          >
+                            {message.length}/{page.message_max_chars}
+                          </span>
                         </div>
-                      ) : (
-                        <p className="mt-2 text-xs text-gray-500">
-                          Write your wish above to add a photo to it.
+                        {touched && errors.message && (
+                          <Err text={errors.message} />
+                        )}
+                      </>
+                    )}
+
+                    {showPhoto && (
+                      <div
+                        className={`${
+                          showWish ? "mt-4 " : ""
+                        }rounded-2xl border border-dashed border-green-300 bg-green-50/60 p-4`}
+                      >
+                        <p className="flex items-center gap-2 font-semibold text-gray-900">
+                          <span aria-hidden>📸</span> Add a memory to the event
                         </p>
-                      )}
-                      <p className="mt-2 text-xs text-gray-500">
-                        JPEG, PNG or WebP · up to 5 MB
-                      </p>
-                      {photoError && <Err text={photoError} />}
-                    </div>
-                  )}
-                </StepCard>
+                        <p className="mt-1 text-sm text-gray-600">
+                          {showWish
+                            ? "Share a photo that goes with your wish."
+                            : "Share a photo."}{" "}
+                          We add it after your payment, and it appears on the
+                          event page once reviewed.
+                        </p>
+                        {!showWish || message.trim() ? (
+                          <div className="mt-3 flex flex-wrap items-center gap-3">
+                            {photoPreview && (
+                              // eslint-disable-next-line @next/next/no-img-element
+                              <img
+                                src={photoPreview}
+                                alt="Your photo"
+                                className="h-14 w-14 rounded-xl object-cover ring-1 ring-green-200"
+                              />
+                            )}
+                            <label className="inline-flex min-h-11 cursor-pointer items-center rounded-full bg-white px-5 text-sm font-semibold text-green-800 shadow-sm ring-1 ring-green-200 hover:bg-green-50">
+                              {photo ? "Change photo" : "Choose a photo"}
+                              <input
+                                type="file"
+                                accept="image/jpeg,image/png,image/webp"
+                                className="sr-only"
+                                onChange={(e) => {
+                                  choosePhoto(e.target.files?.[0]);
+                                  e.target.value = "";
+                                }}
+                              />
+                            </label>
+                            {photo && (
+                              <button
+                                type="button"
+                                onClick={() => setPhoto(null)}
+                                className="min-h-11 text-sm text-gray-500 underline hover:text-gray-700"
+                              >
+                                Remove
+                              </button>
+                            )}
+                          </div>
+                        ) : (
+                          <p className="mt-2 text-xs text-gray-500">
+                            Write your wish above to add a photo to it.
+                          </p>
+                        )}
+                        <p className="mt-2 text-xs text-gray-500">
+                          JPEG, PNG or WebP · up to 5 MB
+                        </p>
+                        {photoError && <Err text={photoError} />}
+                      </div>
+                    )}
+                  </StepCard>
+                )}
 
                 {/* 3. Details */}
-                <StepCard n={3} title="Your details">
+                <StepCard
+                  n={showWish || showPhoto ? 3 : 2}
+                  title="Your details"
+                >
                   <div className="grid gap-4">
                     <Field
                       id="gift-name"
@@ -918,7 +949,11 @@ export default function GiftingPageView({ page }: { page: PublicGiftingPage }) {
                         checked={consent}
                         onChange={setConsent}
                         invalid={touched && !!errors.consent}
-                        label={`I agree that 14 Trees Foundation may use my details to process this gift, send me a receipt and share my wish with the receiver.`}
+                        label={`I agree that 14 Trees Foundation may use my details to process this gift, send me a receipt and ${
+                          showWish
+                            ? "share my wish with the receiver"
+                            : "tell the receiver about it"
+                        }.`}
                       />
                       {touched && errors.consent && (
                         <Err text={errors.consent} />
