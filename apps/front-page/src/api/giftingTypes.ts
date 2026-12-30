@@ -19,6 +19,8 @@ export interface PublicGiftingPage {
   sections: string[];
   target_trees: number | null;
   trees_so_far: number;
+  // Null unless the contributor tracker is on; absent from an older backend.
+  contributors_count?: number | null;
   album: { image_url: string }[];
   messages: { name: string | null; message: string }[];
   memories_link: string | null;

@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { apiClient } from "~/api/apiClient";
+import GiftingTracker from "./GiftingTracker";
 import type {
   GiftingConfirmResult,
   GiftingOrder,
@@ -101,6 +102,10 @@ export default function GiftingPageView({ page }: { page: PublicGiftingPage }) {
   // The backend decides which sections exist; hidden ones are simply not in the list. An older
   // backend sends no list at all, which shows everything.
   const show = (key: string) => page.sections?.includes(key) ?? true;
+  // Trackers are opt-in, so unlike show() an older backend with no list shows neither.
+  const showTracker = ["trees_tracker", "contributors_tracker"].some((key) =>
+    page.sections?.includes(key)
+  );
   const [count, setCount] = useState<number>(defaultCount);
   const [countText, setCountText] = useState<string>(String(defaultCount));
   const [message, setMessage] = useState(() => defaultWish(page));
@@ -510,8 +515,19 @@ export default function GiftingPageView({ page }: { page: PublicGiftingPage }) {
         </div>
       </section>
 
+      {/* The first card overlaps the hero: the tracker when shown, else the description. */}
+      {showTracker && (
+        <div className="relative z-10 mx-auto -mt-8 max-w-3xl px-4">
+          <GiftingTracker page={page} refreshKey={phase.kind} />
+        </div>
+      )}
+
       {page.description && (
-        <section className="relative z-10 mx-auto -mt-8 max-w-3xl px-4">
+        <section
+          className={`relative z-10 mx-auto max-w-3xl px-4 ${
+            showTracker ? "mt-5" : "-mt-8"
+          }`}
+        >
           <div className="relative overflow-hidden rounded-3xl bg-white p-6 shadow-xl shadow-green-900/10 ring-1 ring-black/5 sm:p-8">
             <span
               aria-hidden
