@@ -3,6 +3,7 @@ import type {
   GiftingConfirmResult,
   GiftingOrder,
   GiftingOrderInput,
+  PublicGiftingPage,
 } from './giftingTypes';
 
 class ApiClient {
@@ -335,6 +336,14 @@ class ApiClient {
     err.status = error?.response?.status;
     err.code = error?.response?.data?.code;
     return err;
+  }
+
+  async getGiftingPage(slug: string): Promise<PublicGiftingPage> {
+    // The response allows 60 s of browser caching, which would hide a gift just paid for.
+    const response = await this.api.get<PublicGiftingPage>(`/gifting-pages/by-slug/${encodeURIComponent(slug)}`, {
+      params: { t: Date.now() },
+    });
+    return response.data;
   }
 
   async createGiftingOrder(slug: string, input: GiftingOrderInput): Promise<GiftingOrder> {
