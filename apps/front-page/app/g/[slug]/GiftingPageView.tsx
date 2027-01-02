@@ -467,6 +467,61 @@ export default function GiftingPageView({ page }: { page: PublicGiftingPage }) {
     </section>
   );
 
+  const cover = page.cover_image_url;
+  // Dark text under a cover image, white text on the plain green hero.
+  const heroText = (
+    <>
+      <span
+        className={`inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-sm font-medium ring-1 ${
+          cover
+            ? "bg-green-50 text-green-900 ring-green-200"
+            : "bg-white/15 text-white ring-white/30 backdrop-blur"
+        }`}
+      >
+        <span aria-hidden>{occasion.emoji}</span>
+        {occasion.label}
+      </span>
+      <h1
+        className={`mt-4 text-[2.1rem] font-extrabold leading-[1.1] tracking-tight sm:text-5xl ${
+          cover ? "text-gray-900" : "text-white drop-shadow-lg"
+        }`}
+      >
+        {page.title}
+      </h1>
+      {show("hero_recipient_line") && (
+        <p
+          className={`mt-3 text-base sm:text-lg ${
+            cover ? "text-gray-700" : "text-white/90"
+          }`}
+        >
+          {memorial ? "In memory of" : "For"}{" "}
+          <span className="font-semibold">{recipient}</span>
+        </p>
+      )}
+      {show("hero_date") && (
+        <p
+          className={`mt-1 text-sm ${
+            cover ? "text-gray-500" : "text-white/70"
+          }`}
+        >
+          {formatDate(page.occasion_date)}
+        </p>
+      )}
+      {showGiftBar && (
+        <a
+          href="#gift"
+          className={`mt-5 inline-flex min-h-12 items-center gap-2 rounded-full px-7 py-3 text-base font-bold shadow-xl transition active:scale-[0.97] ${
+            cover
+              ? "bg-green-800 text-white shadow-green-900/20 hover:bg-green-900"
+              : "bg-white text-green-900 shadow-black/20 hover:bg-green-50"
+          }`}
+        >
+          {verb} a tree <span aria-hidden>↓</span>
+        </a>
+      )}
+    </>
+  );
+
   return (
     // pt-16 clears the fixed site header (h-16); the bottom padding leaves room for the gift bar.
     <main
@@ -475,96 +530,75 @@ export default function GiftingPageView({ page }: { page: PublicGiftingPage }) {
       }`}
     >
       {/* ── Hero ─────────────────────────────────────────────── */}
-      <section className="relative isolate overflow-hidden rounded-b-[2rem] sm:rounded-b-[3rem]">
-        {page.cover_image_url ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={page.cover_image_url}
-            alt=""
-            className="absolute inset-0 -z-10 h-full w-full object-cover"
-          />
-        ) : (
-          <div className="absolute inset-0 -z-10 bg-gradient-to-br from-green-900 via-green-700 to-emerald-500" />
-        )}
-        <div className="absolute inset-0 -z-10 bg-gradient-to-t from-black/80 via-black/35 to-black/10" />
-        <div
-          aria-hidden
-          className="absolute -right-16 -top-16 -z-10 h-64 w-64 rounded-full bg-emerald-300/30 blur-3xl"
-        />
-        <div
-          aria-hidden
-          className="absolute -bottom-20 -left-16 -z-10 h-64 w-64 rounded-full bg-amber-200/20 blur-3xl"
-        />
-        <div className="mx-auto flex min-h-[380px] max-w-3xl flex-col items-center justify-end px-5 pb-14 pt-20 text-center text-white sm:min-h-[480px] sm:pb-20">
-          <span className="inline-flex items-center gap-2 rounded-full bg-white/15 px-4 py-1.5 text-sm font-medium ring-1 ring-white/30 backdrop-blur">
-            <span aria-hidden>{occasion.emoji}</span>
-            {occasion.label}
-          </span>
-          <h1 className="mt-5 text-[2.1rem] font-extrabold leading-[1.1] tracking-tight drop-shadow-lg sm:text-6xl">
-            {page.title}
-          </h1>
-          {show("hero_recipient_line") && (
-            <p className="mt-4 text-base text-white/90 sm:text-lg">
-              {memorial ? "In memory of" : "For"}{" "}
-              <span className="font-semibold">{recipient}</span>
-            </p>
-          )}
-          {show("hero_date") && (
-            <p className="mt-1 text-sm text-white/70">
-              {formatDate(page.occasion_date)}
-            </p>
-          )}
-          {showGiftBar && (
-            <a
-              href="#gift"
-              className="mt-6 inline-flex min-h-12 items-center gap-2 rounded-full bg-white px-7 py-3 text-base font-bold text-green-900 shadow-xl shadow-black/20 transition hover:bg-green-50 active:scale-[0.97]"
-            >
-              {verb} a tree <span aria-hidden>↓</span>
-            </a>
-          )}
-        </div>
-      </section>
-
-      {/* The first card overlaps the hero: the tracker when shown, else the description. */}
-      {showTracker && (
-        <div className="relative z-10 mx-auto -mt-8 max-w-3xl px-4">
-          <GiftingTracker page={page} refreshKey={phase.kind} />
-        </div>
-      )}
-
-      {page.description && (
-        <section
-          className={`relative z-10 mx-auto max-w-3xl px-4 ${
-            showTracker ? "mt-5" : "-mt-8"
-          }`}
-        >
-          <div className="relative overflow-hidden rounded-3xl bg-white p-6 shadow-xl shadow-green-900/10 ring-1 ring-black/5 sm:p-8">
-            <span
+      {/* With a cover, no text sits on the image: it would hide faces. */}
+      {cover ? (
+        <>
+          {/* Uploads come in any shape: a blurred copy fills what the image leaves empty. */}
+          <div className="relative isolate overflow-hidden bg-stone-200">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={cover}
+              alt=""
               aria-hidden
-              className="absolute -top-2 left-4 font-serif text-8xl leading-none text-green-100"
-            >
-              “
-            </span>
-            <p className="relative whitespace-pre-line text-[17px] leading-relaxed text-gray-700 sm:text-lg">
-              {page.description}
-            </p>
+              className="absolute inset-0 -z-10 h-full w-full scale-110 object-cover blur-2xl"
+            />
+            {/* Phones crop the sides of wide banners so the picture is not a thin strip. */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={cover}
+              alt={page.title}
+              className="mx-auto block max-h-[520px] min-h-[260px] w-full object-cover sm:min-h-0 sm:object-contain"
+            />
+          </div>
+          <section className="mx-auto flex max-w-3xl flex-col items-center px-5 pt-6 text-center sm:pt-8">
+            {heroText}
+          </section>
+        </>
+      ) : (
+        <section className="relative isolate overflow-hidden rounded-b-[2rem] bg-gradient-to-br from-green-900 via-green-700 to-emerald-500 sm:rounded-b-[3rem]">
+          <div
+            aria-hidden
+            className="absolute -right-16 -top-16 -z-10 h-64 w-64 rounded-full bg-emerald-300/30 blur-3xl"
+          />
+          <div
+            aria-hidden
+            className="absolute -bottom-20 -left-16 -z-10 h-64 w-64 rounded-full bg-amber-200/20 blur-3xl"
+          />
+          <div className="mx-auto flex min-h-[380px] max-w-3xl flex-col items-center justify-end px-5 pb-14 pt-20 text-center sm:min-h-[480px] sm:pb-20">
+            {heroText}
           </div>
         </section>
       )}
 
-      {show("how_it_works") && (
-        <div className="mx-auto mt-8 max-w-3xl px-4 lg:hidden">
-          {howItWorks}
-        </div>
-      )}
+      {/* Phones: story, gift panel, the rest. Desktop: the panel sits beside the other two. */}
+      <div className="mx-auto mt-8 grid max-w-5xl grid-cols-1 gap-x-10 gap-y-10 px-4 lg:grid-cols-[minmax(0,1fr)_420px] lg:grid-rows-[auto_1fr] lg:items-start">
+        <div className="min-w-0 space-y-6 empty:hidden lg:col-start-1 lg:row-start-1">
+          {showTracker && (
+            <GiftingTracker page={page} refreshKey={phase.kind} />
+          )}
 
-      <div
-        className={`mx-auto grid max-w-5xl gap-10 px-4 lg:grid-cols-[1fr_420px] lg:items-start ${
-          page.description ? "mt-8" : "mt-6"
-        }`}
-      >
+          {page.description && (
+            <section className="relative overflow-hidden rounded-3xl bg-white p-6 shadow-xl shadow-green-900/10 ring-1 ring-black/5 sm:p-8">
+              <span
+                aria-hidden
+                className="absolute -top-2 left-4 font-serif text-8xl leading-none text-green-100"
+              >
+                “
+              </span>
+              <p className="relative whitespace-pre-line text-[17px] leading-relaxed text-gray-700 sm:text-lg">
+                {page.description}
+              </p>
+            </section>
+          )}
+
+          {show("how_it_works") && howItWorks}
+        </div>
+
         {/* ── Gift panel (first on mobile, sticky on desktop) ─── */}
-        <div className="order-1 lg:sticky lg:top-24 lg:order-2" id="gift">
+        <div
+          className="lg:sticky lg:top-24 lg:col-start-2 lg:row-span-2 lg:row-start-1"
+          id="gift"
+        >
           {phase.kind === "success" && (
             <Panel tone="green">
               <div className="text-6xl" aria-hidden>
@@ -992,11 +1026,7 @@ export default function GiftingPageView({ page }: { page: PublicGiftingPage }) {
         </div>
 
         {/* ── Story, wishes, album ───────────────────────────── */}
-        <div className="order-2 min-w-0 space-y-12 lg:order-1">
-          {show("how_it_works") && (
-            <div className="hidden lg:block">{howItWorks}</div>
-          )}
-
+        <div className="min-w-0 space-y-12 lg:col-start-1 lg:row-start-2">
           {page.album.length > 0 && (
             <section>
               <SectionTitle eyebrow="From the celebration">
